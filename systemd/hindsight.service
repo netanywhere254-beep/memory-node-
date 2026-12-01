@@ -1,0 +1,18 @@
+[Unit]
+Description=Hindsight memory API (Tailscale-bound)
+After=docker.service tailscaled.service llama-server.service
+Requires=docker.service
+Wants=tailscaled.service llama-server.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/memory-node.env
+ExecStartPre=/usr/bin/docker compose --env-file /etc/memory-node.env -f /opt/memory-node/compose.yaml pull
+ExecStart=/opt/memory-node/bin/run-hindsight.sh
+ExecStop=/opt/memory-node/bin/stop-hindsight.sh
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

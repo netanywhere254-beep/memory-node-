@@ -1,0 +1,5 @@
+[Unit]
+Description=Nightly Hindsight recall brief
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/memory-node/bin/recall-brief.py

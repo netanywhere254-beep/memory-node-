@@ -1,12 +1,13 @@
 #!/bin/sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-[ "$(id -u)" -eq 0 ] || { echo 'Run with sudo: sudo ./install.sh' >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || { echo 'Run with sudo: sudo sh ./install.sh' >&2; exit 1; }
 command -v systemctl >/dev/null; command -v docker >/dev/null; docker compose version >/dev/null; command -v tailscale >/dev/null
 install -d -m 0750 /opt/memory-node /var/lib/memory-node /var/backups/memory-node
 cp -R "$ROOT"/. /opt/memory-node/
 chmod 0750 /opt/memory-node/bin /opt/memory-node/install.sh
 find /opt/memory-node/bin -type f -name '*.sh' -exec chmod 0750 {} \;
+find /opt/memory-node/bin -type f -name '*.py' -exec chmod 0750 {} \;
 if [ ! -f /etc/memory-node.env ]; then install -m 0600 /opt/memory-node/env.example /etc/memory-node.env; echo 'Created /etc/memory-node.env. Edit placeholders and rerun installer.'; exit 0; fi
 getval() { sed -n "s/^$1=//p" /etc/memory-node.env | tail -n 1; }
 for key in MN_USER MODEL_PATH LLAMA_BIN HINDSIGHT_DATA BACKUP_DIR VAULT HINDSIGHT_API_KEY; do value=$(getval "$key"); [ -n "$value" ] || { echo "Missing $key" >&2; exit 1; }; case "$value" in *yourlinuxuser*|*your-model.gguf*|REPLACE_WITH_A_LONG_RANDOM_SECRET) echo "Replace placeholder for $key" >&2; exit 1;; esac; done

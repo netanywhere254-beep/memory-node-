@@ -1,0 +1,8 @@
+[Unit]
+Description=Ingest changed Obsidian inbox documents into Hindsight
+After=hindsight.service
+Wants=hindsight.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/memory-node/bin/ingest-inbox.py

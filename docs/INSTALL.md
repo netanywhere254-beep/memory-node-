@@ -9,11 +9,11 @@
 
 ## Setup
 1. Clone the repository on the node.
-2. Run `sudo ./install.sh` once to create `/etc/memory-node.env`.
+2. Run `sudo sh ./install.sh` once to create `/etc/memory-node.env`.
 3. Edit that root-owned file (mode 0600): set the Linux account, model path, llama.cpp binary path, and Obsidian vault path. Replace every placeholder.
 4. Generate an API secret with `openssl rand -hex 32` and set `HINDSIGHT_API_KEY` in `/etc/memory-node.env`. Do not reuse a password from another service.
 5. Select a verified `hindsight-api` image tag or digest for `HINDSIGHT_IMAGE`. The sample uses the moving `:latest` tag only as a setup convenience; pin a tested digest before production.
-6. Run `sudo ./install.sh` again to install the systemd units.
+6. Run `sudo sh ./install.sh` again to install the systemd units.
 7. Check `systemctl status llama-server hindsight`.
 8. Run `sudo /opt/memory-node/bin/healthcheck.sh`.
 

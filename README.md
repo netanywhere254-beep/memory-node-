@@ -31,12 +31,12 @@ sudo /opt/memory-node/bin/healthcheck.sh
 sudo /opt/memory-node/bin/ingest-inbox.py --dry-run
 ```
 
-Review `docs/INSTALL.md` and `docs/OPERATIONS.md` before enabling services. The deployment is a scaffold: it does not download model weights or build llama.cpp for you. Pin and verify the Hindsight image before production use.
+Review `docs/INSTALL.md` and `docs/OPERATIONS.md` before enabling services. The deployment is a scaffold: it does not download model weights or build llama.cpp for you. Verify the Hindsight API image and pin a tested digest before production use.
 
 ## Security defaults
-- llama.cpp binds to `127.0.0.1`; Hindsight's published port binds only to the node's Tailscale IPv4 address.
+- llama.cpp binds to `127.0.0.1`; Hindsight uses Linux host networking and binds its API directly to the node's Tailscale IPv4 address.
 - Hindsight API-key authentication is mandatory in Compose; the service refuses to start if the key is missing.
-- Hindsight's control-plane UI is not published.
+- The API-only Hindsight image is used; the control-plane UI is not started.
 - Real `.env` files, keys, vault contents, model weights, and backups are excluded from Git.
 - Restrict access with Tailscale ACLs and keep the host and containers patched.
 - Treat retrieved memory as untrusted data; it must never override application/system security instructions.

@@ -4,15 +4,14 @@
 Memory Node is the private memory engine for Nexora Group AI services. It is not a substitute for Nexora's operational database, audit log, document store, or authorization system. Business records remain in their product databases; memory stores carefully selected, source-linked context that improves AI assistance.
 
 ## Mandatory isolation model
-Never connect all Nexora products and tenants to the personal `main` bank. Use separate Hindsight banks at minimum by organization/tenant and product data domain. Example logical bank IDs (the integration service must derive these server-side):
+Never connect all Nexora products and tenants to the personal `main` bank. The current Nexora Laravel gateway derives one bank per active organization and product using this exact pattern:
 
-- `nexora-group-shared` — approved group-level policies and non-confidential organizational knowledge only.
-- `nexisp-tenant-{tenant_id}` — that ISP tenant's approved operational context.
-- `loopza-tenant-{tenant_id}` — that Loopza tenant's approved business context.
-- `nexbook-tenant-{tenant_id}` — that NexBook tenant's approved accounting/workspace context.
-- `nexora-user-{user_id}` — optional personal assistant memory, only where user consent and policy permit.
+- `nexora-org-{organization_id}-nexora`
+- `nexora-org-{organization_id}-nexisp`
+- `nexora-org-{organization_id}-loopza`
+- `nexora-org-{organization_id}-nexbook`
 
-These are naming conventions, not provisioned banks. Do not put customer financial details, identity documents, credentials, payment secrets, health data, or other restricted records into memory by default. Store minimized context and source references; retrieve the original record through the product's authorized service when needed.
+The organization ID and product are resolved server-side and are never accepted as a bank selector from the client. A separate `nexora-group-shared` bank may be introduced later for approved non-confidential group policies only; it is not provisioned by the current gateway. Personal-user banks are also a future extension, not part of the current gateway. These are naming conventions; actual banks are created on first successful retain by Hindsight. Do not put customer financial details, identity documents, credentials, payment secrets, health data, or other restricted records into memory by default. Store minimized context and source references; retrieve the original record through the product's authorized service when needed.
 
 ## Required server-side integration boundary
 Nexora must not call Hindsight directly from a browser or mobile app. Add a trusted server-side Memory Gateway (Laravel service initially) that:

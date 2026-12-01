@@ -6,7 +6,7 @@ command -v systemctl >/dev/null; command -v docker >/dev/null; docker compose ve
 install -d -m 0750 /opt/memory-node /var/lib/memory-node /var/backups/memory-node
 cp -R "$ROOT"/. /opt/memory-node/
 chmod 0750 /opt/memory-node/bin /opt/memory-node/install.sh
-find /opt/memory-node/bin -type f -name '*.sh' -exec chmod 0750 {} \;
+find /opt/memory-node/bin -type f -name '*.sh' -exec chmod 0750 {} \\\;
 if [ ! -f /etc/memory-node.env ]; then install -m 0600 /opt/memory-node/env.example /etc/memory-node.env; echo 'Created /etc/memory-node.env. Edit placeholders and rerun installer.'; exit 0; fi
 getval() { sed -n "s/^$1=//p" /etc/memory-node.env | tail -n 1; }
 for key in MN_USER MODEL_PATH LLAMA_BIN HINDSIGHT_DATA BACKUP_DIR VAULT; do value=$(getval "$key"); [ -n "$value" ] || { echo "Missing $key" >&2; exit 1; }; case "$value" in *yourlinuxuser*|*your-model.gguf*) echo "Replace placeholder for $key" >&2; exit 1;; esac; done
@@ -17,5 +17,5 @@ for unit in /opt/memory-node/systemd/*.service /opt/memory-node/systemd/*.timer;
 chmod 0600 /etc/memory-node.env
 systemctl daemon-reload
 systemctl enable --now llama-server.service hindsight.service
-systemctl enable --now memory-watchdog.timer memory-backup.timer memory-recall-brief.timer
+systemctl enable --now memory-watchdog.timer memory-backup.timer memory-recall-brief.timer memory-ingest.timer
 echo 'Installed. Run /opt/memory-node/bin/healthcheck.sh'

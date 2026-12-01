@@ -1,0 +1,5 @@
+[Unit]
+Description=Memory Node health watchdog
+[Service]
+Type=oneshot
+ExecStart=/opt/memory-node/bin/watchdog.sh

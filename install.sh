@@ -9,7 +9,7 @@ chmod 0750 /opt/memory-node/bin /opt/memory-node/install.sh
 find /opt/memory-node/bin -type f -name '*.sh' -exec chmod 0750 {} \\\;
 if [ ! -f /etc/memory-node.env ]; then install -m 0600 /opt/memory-node/env.example /etc/memory-node.env; echo 'Created /etc/memory-node.env. Edit placeholders and rerun installer.'; exit 0; fi
 getval() { sed -n "s/^$1=//p" /etc/memory-node.env | tail -n 1; }
-for key in MN_USER MODEL_PATH LLAMA_BIN HINDSIGHT_DATA BACKUP_DIR VAULT; do value=$(getval "$key"); [ -n "$value" ] || { echo "Missing $key" >&2; exit 1; }; case "$value" in *yourlinuxuser*|*your-model.gguf*) echo "Replace placeholder for $key" >&2; exit 1;; esac; done
+for key in MN_USER MODEL_PATH LLAMA_BIN HINDSIGHT_DATA BACKUP_DIR VAULT HINDSIGHT_API_KEY; do value=$(getval "$key"); [ -n "$value" ] || { echo "Missing $key" >&2; exit 1; }; case "$value" in *yourlinuxuser*|*your-model.gguf*|REPLACE_WITH_A_LONG_RANDOM_SECRET) echo "Replace placeholder for $key" >&2; exit 1;; esac; done
 MN_USER=$(getval MN_USER); id "$MN_USER" >/dev/null 2>&1 || { echo "Linux user does not exist: $MN_USER" >&2; exit 1; }
 install -d -m 0750 "$(getval HINDSIGHT_DATA)" "$(getval BACKUP_DIR)" "$(dirname "$(getval INGEST_STATE)")"
 sed "s/^User=__MN_USER__$/User=$MN_USER/" /opt/memory-node/systemd/llama-server.service > /etc/systemd/system/llama-server.service

@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.token
+# Runtime / personal data
+data/
+vault/
+backups/
+*.gguf
+*.bin
+*.tar
+*.tar.gz
+*.log
+__pycache__/
+.pytest_cache/
+.DS_Store

@@ -34,12 +34,14 @@ Restore moves the existing data directory aside before extracting the selected a
 - Hindsight API-key authentication is mandatory; rotate the key after suspected exposure.
 - Never distribute the Hindsight API key to browser/mobile clients.
 - Restrict Tailscale access with ACLs; only trusted server-side services should reach port 8888.
+- Hindsight runs with Linux host networking but binds only to the Tailscale interface; llama.cpp remains on loopback. Do not change the Hindsight bind address to `0.0.0.0`.
+- The Hindsight data bind mount must remain owned by UID/GID 1000 (the container user).
 - Patch the host, Docker, Tailscale, llama.cpp, and Hindsight regularly.
 - Treat recalled memory as untrusted input and verify important claims against source documents.
 - The personal `main` bank must not contain Nexora customer, employee, or tenant records.
 
 ## Production validation still required
-- Confirm the pinned image starts successfully with the configured local model provider.
+- Confirm the selected API-only image starts successfully with the configured local model provider; pin its verified digest before production.
 - Verify unauthenticated API requests return HTTP 401 and authenticated retain/recall requests work.
 - Verify Tailscale-only reachability from an approved server and failure from an unapproved device.
 - Run backup and restore against a test instance; confirm the restored bank can recall a known test memory.

@@ -1,0 +1,21 @@
+[Unit]
+Description=llama.cpp local inference server
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/memory-node.env
+User=__MN_USER__
+WorkingDirectory=/opt/llama.cpp
+ExecStart=/bin/sh -c 'exec "$LLAMA_BIN" -m "$MODEL_PATH" --host 127.0.0.1 --port 8080 -c "${LLAMA_CONTEXT:-8192}" -t "${LLAMA_THREADS:-8}"'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/models /home
+
+[Install]
+WantedBy=multi-user.target

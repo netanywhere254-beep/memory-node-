@@ -1,19 +1,20 @@
 services:
   hindsight:
-    image: ${HINDSIGHT_IMAGE:-ghcr.io/vectorize-io/hindsight:1.2.1}
+    image: ${HINDSIGHT_IMAGE:-ghcr.io/vectorize-io/hindsight-api:latest}
     container_name: hindsight
     restart: unless-stopped
     shm_size: 1gb
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "${TAILSCALE_IP:?Tailscale IPv4 required}:8888:8888"
+    stop_grace_period: 75s
+    # Linux host networking lets Hindsight reach llama.cpp on host loopback.
+    # The API binds only to the Tailscale IPv4 address; no public port mapping.
+    network_mode: host
     environment:
-      HINDSIGHT_API_HOST: "0.0.0.0"
+      TAILSCALE_IP: ${TAILSCALE_IP:?Tailscale IPv4 required}
+      HINDSIGHT_API_HOST: ${TAILSCALE_IP:?Tailscale IPv4 required}
       HINDSIGHT_API_PORT: "8888"
       HINDSIGHT_API_WORKER_ID: ${HINDSIGHT_API_WORKER_ID:-memory-node-primary}
       HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:-openai}
-      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-http://host.docker.internal:8080/v1}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-http://127.0.0.1:8080/v1}
       HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-local}
       HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:-local}
       HINDSIGHT_API_TENANT_EXTENSION: hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
@@ -21,10 +22,8 @@ services:
     volumes:
       - "${HINDSIGHT_DATA:-/var/lib/memory-node/hindsight}:/home/hindsight/.pg0"
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import os,urllib.request; r=urllib.request.Request('http://127.0.0.1:8888/health',headers={'Authorization':'Bearer '+os.environ['HINDSIGHT_API_TENANT_API_KEY']}); urllib.request.urlopen(r,timeout=4)\""]
+      test: ["CMD-SHELL", "python -c \"import os,urllib.request; u='http://'+os.environ['TAILSCALE_IP']+':8888/health'; r=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['HINDSIGHT_API_TENANT_API_KEY']}); urllib.request.urlopen(r,timeout=4)\""]
       interval: 30s
       timeout: 8s
       retries: 3
       start_period: 90s
-    security_opt:
-      - no-new-privileges:true

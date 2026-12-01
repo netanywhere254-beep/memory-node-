@@ -26,7 +26,7 @@ Target platform: Linux with systemd, Docker Engine/Compose, Tailscale, and a loc
 
 ```sh
 make check
-sudo ./install.sh
+sudo sh ./install.sh
 sudo /opt/memory-node/bin/healthcheck.sh
 sudo /opt/memory-node/bin/ingest-inbox.py --dry-run
 ```

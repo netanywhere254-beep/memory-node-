@@ -1,6 +1,4 @@
 import { timingSafeEqual } from "node:crypto"
-import type { Config } from "@netlify/functions"
-
 function secretMatches(provided: string | null, expected: string): boolean {
   if (!provided) return false
   const left = Buffer.from(provided)
@@ -66,7 +64,7 @@ export default async (request: Request): Promise<Response> => {
   }
 }
 
-export const config: Config = {
+export const config = {
   path: "/api/memory/health",
   method: "GET",
   rateLimit: { action: "rate_limit", aggregateBy: "ip", windowSize: 60, windowLimit: 30 }

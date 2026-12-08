@@ -17,3 +17,6 @@ backups/
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# Netlify local state and credentials
+.netlify
